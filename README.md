@@ -115,12 +115,5 @@ The dataset is stored in CSV format, while the SQLite database is used to retrie
 - Implement customer segmentation.
 - Provide more detailed shopping insights.
 
-## 👩‍💻 Author
-
-**Kundhana**
-
-GitHub: [@kundhana-cat](https://github.com/kundhana-cat)
-
----
 
 ⭐ If you find this project useful, consider giving the repository a star!
