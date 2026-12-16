@@ -4,20 +4,27 @@ import sqlite3
 import pandas as pd
 import gradio as gr
 
+# --------------------------------------------------
+# DATABASE CONFIGURATION
+# --------------------------------------------------
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "shopping_trends.db")
-
 
 
 def get_connection():
     if not os.path.exists(DB_PATH):
         raise FileNotFoundError(
             "shopping_trends.db not found. "
-            "Please upload the database to Hugging Face."
+            "Please upload the database to your GitHub repository."
         )
 
     return sqlite3.connect(DB_PATH)
 
+
+# --------------------------------------------------
+# SUMMARY STATISTICS
+# --------------------------------------------------
 
 def get_summary_stats():
 
@@ -40,8 +47,14 @@ def get_summary_stats():
     )
 
 
+# --------------------------------------------------
+# CATEGORY-BASED DATA QUERY
+# --------------------------------------------------
 
 def fetch_data_by_category(category):
+
+    if not category:
+        return pd.DataFrame()
 
     query = """
     SELECT
@@ -67,17 +80,30 @@ def fetch_data_by_category(category):
     return df
 
 
+# --------------------------------------------------
+# LOAD CATEGORY OPTIONS
+# --------------------------------------------------
 
 with get_connection() as conn:
 
     categories = pd.read_sql_query(
-        "SELECT DISTINCT Category FROM shopping_trends ORDER BY Category",
+        """
+        SELECT DISTINCT Category
+        FROM shopping_trends
+        ORDER BY Category
+        """,
         conn
     )["Category"].dropna().tolist()
 
 
+# --------------------------------------------------
+# GRADIO DASHBOARD INTERFACE
+# --------------------------------------------------
 
-with gr.Blocks(title="Customer Shopping Trends Dashboard") as demo:
+with gr.Blocks(
+    title="Customer Shopping Trends Dashboard",
+    theme=gr.themes.Soft()
+) as demo:
 
     gr.Markdown(
         """
@@ -89,7 +115,6 @@ with gr.Blocks(title="Customer Shopping Trends Dashboard") as demo:
         """
     )
 
-
     gr.Markdown("## 📊 Database Global Metrics")
 
     stats_output = gr.Textbox(
@@ -98,38 +123,4 @@ with gr.Blocks(title="Customer Shopping Trends Dashboard") as demo:
         interactive=False
     )
 
-  
-    gr.Markdown("## 🔍 Select Category to Query")
-
-    with gr.Row():
-
-        category_input = gr.Dropdown(
-            choices=categories,
-            value=categories[0] if categories else None,
-            label="Select Shopping Category"
-        )
-
-        query_btn = gr.Button(
-            "Fetch From SQLite",
-            variant="primary"
-        )
-
-
-    table_output = gr.DataFrame(
-        label="SQLite Records Query Results"
-    )
-
-    query_btn.click(
-        fn=fetch_data_by_category,
-        inputs=category_input,
-        outputs=table_output
-    )
-
-
-if __name__ == "__main__":
-
-    demo.launch(
-        server_name="0.0.0.0",
-        server_port=7860
-    )
-```
+    gr.Mark
